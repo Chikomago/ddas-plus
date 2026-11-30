@@ -28,7 +28,7 @@ def installed_chrome_path():
     return str(next((path for path in candidates if path.is_file()), candidates[0] if candidates else Path('/usr/bin/google-chrome')))
 
 
-def create_browser(chrome_path=None, *, mute=True, auto_port=False, load_timeout=30):
+def create_browser(chrome_path=None, *, mute=True, auto_port=False, load_timeout=30, profile_name="browser-profile", port=19333):
     """Visible installed Chrome with a persistent, plugin-owned profile."""
     path = Path(chrome_path or installed_chrome_path()).expanduser()
     if not path.is_file():
@@ -45,10 +45,10 @@ def create_browser(chrome_path=None, *, mute=True, auto_port=False, load_timeout
         # The explicit browser test uses an isolated profile and cannot close the task browser.
         options.auto_port(True)
     else:
-        profile = app_data_dir() / 'browser-profile'
+        profile = app_data_dir() / profile_name
         profile.mkdir(parents=True, exist_ok=True)
         options.set_user_data_path(str(profile))
-        options.set_local_port(19333)
+        options.set_local_port(port)
     page = ChromiumPage(addr_or_opts=options)
     if load_timeout is not None:
         page.set.load_mode.load_timeout = load_timeout

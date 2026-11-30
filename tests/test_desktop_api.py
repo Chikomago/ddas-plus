@@ -18,7 +18,7 @@ class DesktopAPITests(unittest.TestCase):
         from io import BytesIO
         from unittest.mock import patch
 
-        for tag, available in (('v2.0.10', False), ('v2.0.11', False), ('v2.0.12', True)):
+        for tag, available in (('v2.0.10', False), ('v2.1.10', False), ('v2.1.11', True)):
             with self.subTest(tag=tag), patch('common.desktop_api.urlopen',
                     return_value=BytesIO(json.dumps({'tag_name': tag}).encode())) as read:
                 self.assertEqual(self.api.check_update()['value'], {'tag': tag, 'available': available})

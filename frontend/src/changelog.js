@@ -2,6 +2,15 @@
 // Keep the first entry's version in sync with plugin.json / APP_VERSION.
 export const CHANGELOG = [
   {
+    title: 'v2.1.10',
+    version: '2.1.10',
+    items: [
+      '新增选图配置，支持新增和修改平台及行业的图片规则',
+      '支持按 PZAA 编号批量填图、备选图排序和鞋图角度设置',
+      '支持本地模板备份、应用和删除，并同步浏览器中的表单修改',
+    ],
+  },
+  {
     title: 'v2.0.11',
     version: '2.0.11',
     items: ['修复 Windows 构建测试的编码和路径兼容问题'],

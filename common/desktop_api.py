@@ -22,6 +22,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import openpyxl
+from collage.service import CollageService
 from common.config_generator import generate_config_workbook, paired_rows, scan_images, write_config_rows
 from common.config_loader import read_config
 from common.config_schema import DEEDRAW_HEADERS, PIM_HEADERS, config_row, is_supported_image, validate_headers, RENAME_HEADER, VALUE_HEADERS
@@ -30,7 +31,7 @@ from common.task_models import DeedrawFieldRequest, DeedrawTaskRequest, PimTaskR
 from common.task_runner import TaskRunner
 
 
-APP_VERSION = "2.0.11"
+APP_VERSION = "2.1.10"
 RELEASES_URL = "https://github.com/Chikomago/ddas-plus/releases"
 LATEST_RELEASE_API = "https://api.github.com/repos/Chikomago/ddas-plus/releases/latest"
 
@@ -75,6 +76,7 @@ class DesktopAPI:
             settings = Settings()
             settings.load_settings()
         self.settings = settings
+        self._collage = CollageService(settings)
         self.window = None
         self.runner = TaskRunner()
         self.active_task = None
@@ -198,8 +200,45 @@ class DesktopAPI:
                  'choose_path', 'generate_config', 'expand_image_sources', 'preview_image_config', 'save_image_config',
                  'open_file', 'load_data', 'save_data', 'read_clipboard', 'write_clipboard',
                  'save_settings', 'test_browser', 'import_field_config', 'export_field_config',
-                 'download_browser', 'clear_log', 'export_log', 'report_ui_timing')
+                 'download_browser', 'clear_log', 'export_log', 'report_ui_timing',
+                 'collage_open', 'collage_form', 'collage_select', 'collage_save_template',
+                 'collage_update_form', 'collage_delete_template', 'collage_save')
         return SimpleNamespace(**{name: getattr(self, name) for name in names})
+
+    @endpoint
+    def collage_open(self, check=False):
+        with self._collage.lock:
+            return self._collage.open(check)
+
+    @endpoint
+    def collage_form(self, row_id=""):
+        with self._collage.lock:
+            return self._collage.form(row_id)
+
+    @endpoint
+    def collage_select(self, field, value):
+        with self._collage.lock:
+            return self._collage.select(field, value)
+
+    @endpoint
+    def collage_update_form(self, kind, value=None):
+        with self._collage.lock:
+            return self._collage.update_form(kind, value)
+
+    @endpoint
+    def collage_save_template(self, name, entries):
+        with self._collage.lock:
+            return self._collage.save_template(name, entries)
+
+    @endpoint
+    def collage_delete_template(self, name):
+        with self._collage.lock:
+            return self._collage.delete_template(name)
+
+    @endpoint
+    def collage_save(self, entries, target):
+        with self._collage.lock:
+            return self._collage.save(entries, target)
 
     @endpoint
     def poll(self, timeout_ms=0):
